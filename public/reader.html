@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reader — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.reader-shell{display:grid; grid-template-columns:230px 1fr; gap:24px; padding:32px 0 70px;}
+.toc{background:var(--white); border:1px solid var(--paper-line); border-radius:var(--radius-m); padding:16px; height:fit-content; position:sticky; top:88px;}
+.toc h4{font-family:var(--font-mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); margin-bottom:10px;}
+.toc a{display:block; padding:7px 10px; border-radius:var(--radius-s); font-size:.85rem; color:var(--navy); margin-bottom:2px;}
+.toc a:hover, .toc a.active{background:var(--paper-dark);}
+.reader-body.zoom-lg{font-size:1.2rem;}
+.reader-body.zoom-xl{font-size:1.4rem;}
+@media (max-width:850px){ .reader-shell{grid-template-columns:1fr;} .toc{position:static;} }
+</style>
+</head>
+<body>
+
+<div class="container reader-shell">
+  <aside class="toc" id="toc">
+    <h4>Contents</h4>
+    <div id="tocLinks"></div>
+    <h4 style="margin-top:18px;">Related</h4>
+    <div id="relatedLinks" style="font-size:.82rem; color:var(--ink-soft);"></div>
+  </aside>
+
+  <div>
+    <div class="reader-toolbar">
+      <div class="rt-group">
+        <strong id="readerTitle" style="font-family:var(--font-display);">Loading…</strong>
+      </div>
+      <div class="rt-group">
+        <button id="btnBookmark">☆ Bookmark</button>
+        <button id="btnZoomOut">A-</button>
+        <button id="btnZoomIn">A+</button>
+        <button id="btnDark">🌙 Dark</button>
+        <button id="btnFullscreen">⛶ Fullscreen</button>
+      </div>
+    </div>
+    <div class="reader-body" id="readerBody"></div>
+    <div class="reader-page-num" id="progressLabel"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const params = new URLSearchParams(location.search);
+  const type = params.get("type") === "book" ? "books" : "notes";
+  const id = params.get("id");
+  const list = await DB.get(type);
+  const item = list.find(i => i.id === id) || list[0];
+  if(!item){
+    document.getElementById("readerBody").innerHTML = "<p>Content not found.</p>";
+    return;
+  }
+
+  document.getElementById("readerTitle").textContent = item.title;
+  document.title = item.title + " — Sindhari Classes";
+
+  const sections = ["Introduction", "Core Concept", "Solved Examples", "Key Formulas / Summary", "Practice Questions"];
+  document.getElementById("tocLinks").innerHTML = sections.map((s,i) =>
+    `<a href="#sec${i}" data-i="${i}">${s}</a>`).join("");
+
+  document.getElementById("readerBody").innerHTML = sections.map((s,i) => `
+    <h2 id="sec${i}" style="font-size:1.3rem; margin-top:${i?'2em':'0'};">${s}</h2>
+    <p style="font-family:var(--font-body); font-size:.95em; color:var(--ink);">
+      ${item.desc} This section (${s.toLowerCase()}) is part of "<strong>${item.title}</strong>"
+      by ${item.author || item.author}. In the full platform this would contain the complete
+      faculty-written content, diagrams, and worked examples for ${item.subject}
+      (${item.exam || ""}).
+    </p>
+  `).join("");
+
+  // related content
+  const relTypes = ["quizzes","books","notes","videos"].filter(t => t !== type);
+  let relHtml = "";
+  for(const t of relTypes){
+    const listT = await DB.get(t);
+    const match = listT.filter(x => x.subject === item.subject).slice(0,1);
+    match.forEach(m => relHtml += `<a href="${t==='quizzes'?'quiz.html':t==='books'?'books.html':t==='notes'?'notes.html':'videos.html'}" style="display:block; padding:6px 0;">→ ${m.title}</a>`);
+  }
+  document.getElementById("relatedLinks").innerHTML = relHtml || "No related items yet.";
+
+  // toolbar interactions
+  const body = document.getElementById("readerBody");
+  let zoomLevel = 0;
+  document.getElementById("btnZoomIn").onclick = () => { zoomLevel = Math.min(2, zoomLevel+1); applyZoom(); };
+  document.getElementById("btnZoomOut").onclick = () => { zoomLevel = Math.max(0, zoomLevel-1); applyZoom(); };
+  function applyZoom(){ body.classList.remove("zoom-lg","zoom-xl"); if(zoomLevel===1) body.classList.add("zoom-lg"); if(zoomLevel===2) body.classList.add("zoom-xl"); }
+
+  document.getElementById("btnDark").onclick = function(){
+    body.classList.toggle("dark");
+    this.textContent = body.classList.contains("dark") ? "☀️ Light" : "🌙 Dark";
+  };
+
+  document.getElementById("btnFullscreen").onclick = () => {
+    document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : null;
+  };
+
+  const bmKey = "sindhari_bookmark_" + item.id;
+  const bmBtn = document.getElementById("btnBookmark");
+  if(localStorage.getItem(bmKey)) bmBtn.textContent = "★ Bookmarked";
+  bmBtn.onclick = () => {
+    const on = localStorage.getItem(bmKey);
+    if(on){ localStorage.removeItem(bmKey); bmBtn.textContent = "☆ Bookmark"; }
+    else { localStorage.setItem(bmKey, "1"); bmBtn.textContent = "★ Bookmarked"; }
+  };
+
+  document.getElementById("progressLabel").textContent = `Reading "${item.title}" · Progress auto-saved`;
+  localStorage.setItem("sindhari_progress_" + item.id, "40");
+});
+</script>
+</body>
+</html>

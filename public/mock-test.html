@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Tests — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Mock Tests</div>
+    <h1>Full-Length Mock Tests</h1>
+    <p>Simulate the real exam — multiple sections, full duration, and a detailed scorecard at the end.</p>
+  </div>
+</div>
+
+<div class="container">
+  <section id="listSection" style="padding:40px 0 60px;">
+    <div class="grid grid-2" id="mockGrid"></div>
+  </section>
+
+  <section id="playSection" style="display:none; padding:20px 0 70px;">
+    <div class="quiz-wrap">
+      <div class="quiz-topbar" id="quizTopbar">
+        <strong id="quizPlayTitle" style="font-family:var(--font-display); color:var(--navy);"></strong>
+        <span class="quiz-timer" id="quizTimer">⏱ 00:00</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-q-num" id="quizQNum"></div>
+        <div class="quiz-q-text" id="quizQText"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-explain" id="quizExplain"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-ghost" id="quizPrev">← Previous</button>
+          <div>
+            <button class="btn btn-outline" id="quizNext">Next →</button>
+            <button class="btn btn-primary" id="quizSubmit" style="display:none;">Submit Test</button>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-result card" id="quizResult" style="display:none;"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/quiz.js"></script>
+<script>
+let ALL_MOCKS = [];
+document.addEventListener("DOMContentLoaded", async () => {
+  ALL_MOCKS = await DB.get("mockTests");
+  document.getElementById("mockGrid").innerHTML = ALL_MOCKS.map(m => `
+    <div class="card">
+      <span class="tag">${m.exam}</span>
+      <h3>${m.title}</h3>
+      <p>Covers: ${m.subjects}</p>
+      <div class="card-meta"><span>📝 ${m.qCount} Qs</span><span>⏱ ${Math.round(m.duration/60)} min</span></div>
+      <div class="card-foot"><button class="btn btn-primary btn-sm" onclick="startMock('${m.id}')">Start Full Test</button></div>
+    </div>
+  `).join("");
+});
+
+async function startMock(id){
+  const meta = ALL_MOCKS.find(m => m.id === id) || ALL_MOCKS[0];
+  const bank = await DB.getAllQuestions();
+  const questions = [];
+  for(let i=0;i<meta.qCount;i++) questions.push(bank[i % bank.length]);
+
+  document.getElementById("listSection").style.display = "none";
+  document.getElementById("playSection").style.display = "block";
+  document.getElementById("quizPlayTitle").textContent = meta.title;
+  initQuizEngine({ meta, questions, negative: 0.25 });
+}
+</script>
+</body>
+</html>

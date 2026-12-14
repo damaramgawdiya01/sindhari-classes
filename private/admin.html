@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="loginScreen" style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--navy);">
+  <div class="card" style="max-width:360px; width:100%; margin:20px;">
+    <span class="tag">Sindhari Classes</span>
+    <h3>Admin Login</h3>
+    <form id="loginForm">
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="adminPassword" required autofocus>
+      </div>
+      <div id="loginError" style="color:var(--danger); font-size:.85rem; display:none; margin-bottom:10px;">Wrong password. Try again.</div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+    </form>
+  </div>
+</div>
+
+<div class="admin-shell" id="adminShell" style="display:none;">
+  <aside class="admin-side">
+    <a href="#" id="navlink-overview" class="active" onclick="switchAdminTab('overview'); return false;">📊 Overview</a>
+    <a href="#" id="navlink-notes" onclick="switchAdminTab('notes'); return false;">📝 Notes</a>
+    <a href="#" id="navlink-books" onclick="switchAdminTab('books'); return false;">📚 Books</a>
+    <a href="#" id="navlink-quizzes" onclick="switchAdminTab('quizzes'); return false;">🧠 Quiz</a>
+    <a href="#" id="navlink-categories" onclick="switchAdminTab('categories'); return false;">🏷 Categories</a>
+    <a href="#" id="navlink-users" onclick="switchAdminTab('users'); return false;">👤 Users</a>
+    <a href="#" onclick="adminLogout(); return false;" style="margin-top:20px; border-top:1px solid rgba(255,255,255,.15); padding-top:16px;">🚪 Logout</a>
+    <a href="index.html">← Back to Site</a>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-panel active" id="panel-overview"></div>
+    <div class="admin-panel" id="panel-notes"></div>
+    <div class="admin-panel" id="panel-books"></div>
+    <div class="admin-panel" id="panel-quizzes"></div>
+    <div class="admin-panel" id="panel-categories"></div>
+    <div class="admin-panel" id="panel-users"></div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+<script>
+function showAdminPanel(){
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("adminShell").style.display = "grid";
+  renderOverview();
+}
+
+function adminLogout(){
+  Admin.logout().then(() => location.reload());
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if(Admin.isLoggedIn()){
+    showAdminPanel();
+  }
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pwd = document.getElementById("adminPassword").value;
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Checking…";
+    const ok = await Admin.login(pwd);
+    if(ok){
+      showAdminPanel();
+    } else {
+      document.getElementById("loginError").style.display = "block";
+      btn.disabled = false; btn.textContent = "Login";
+    }
+  });
+});
+</script>
+</body>
+</html>

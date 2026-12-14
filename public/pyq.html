@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Previous Year Papers — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Previous Year Papers</div>
+    <h1>Previous Year Question Papers</h1>
+    <p>Solve real exam papers from past years — attempt them like a mock test with a timer and scorecard.</p>
+  </div>
+</div>
+<div class="container">
+  <section style="padding:40px 0 60px;">
+    <div class="grid grid-3" id="grid"></div>
+  </section>
+</div>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const items = await DB.get("pyq");
+  document.getElementById("grid").innerHTML = items.map(p => `
+    <div class="card">
+      <span class="tag">${p.year}</span>
+      <h3>${p.title}</h3>
+      <p>Full previous-year paper with ${p.qCount} questions — attempt under exam conditions.</p>
+      <div class="card-meta"><span>🎓 ${p.exam}</span></div>
+      <div class="card-foot"><a href="mock-test.html" class="btn btn-primary btn-sm">Attempt Paper</a></div>
+    </div>
+  `).join("");
+});
+</script>
+</body>
+</html>

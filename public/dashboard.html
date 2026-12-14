@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Dashboard</div>
+    <h1>Welcome back, Aspirant 👋</h1>
+    <p>Track your notes, quiz scores and weak areas here.</p>
+  </div>
+</div>
+
+<div class="container" style="padding:36px 0 70px;">
+  <div class="dash-grid">
+    <div class="dash-side">
+      <div class="card">
+        <span class="tag">Bookmarks</span>
+        <h3>Saved Items</h3>
+        <div id="bookmarkList"><p>No bookmarks yet — open a note or book and tap ☆ Bookmark.</p></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:20px;">
+        <h3>Subject-wise Progress</h3>
+        <div id="progressList"></div>
+      </div>
+      <div class="card">
+        <h3>Recent Quiz Attempts</h3>
+        <p style="color:var(--ink-soft); font-size:.9rem;">Attempted quizzes and mock tests will show your score history here.</p>
+        <div class="grid grid-3" id="quizPreview" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const subjects = [
+    {name:"Physics", pct:64}, {name:"Mathematics", pct:48},
+    {name:"Polity & GK", pct:72}, {name:"English", pct:35},
+  ];
+  document.getElementById("progressList").innerHTML = subjects.map(s => `
+    <div class="progress-row">
+      <span style="width:120px; font-size:.88rem;">${s.name}</span>
+      <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%;"></div></div>
+      <span style="width:40px; text-align:right; font-size:.82rem; color:var(--ink-soft);">${s.pct}%</span>
+    </div>
+  `).join("");
+
+  const quizzes = await DB.get("quizzes");
+  document.getElementById("quizPreview").innerHTML = quizzes.slice(0,3).map(q => `
+    <div class="card" style="padding:14px;">
+      <span class="tag">${q.subject}</span>
+      <h3 style="font-size:.95rem;">${q.title}</h3>
+      <a href="quiz.html?id=${q.id}" class="btn btn-ghost btn-sm">Retake</a>
+    </div>
+  `).join("");
+
+  // bookmarks (kept client-side in localStorage — no login system yet)
+  const bmItems = [];
+  const [notes, books] = await Promise.all([DB.get("notes"), DB.get("books")]);
+  notes.forEach(i => { if(localStorage.getItem("sindhari_bookmark_" + i.id)) bmItems.push({...i, type:"notes"}); });
+  books.forEach(i => { if(localStorage.getItem("sindhari_bookmark_" + i.id)) bmItems.push({...i, type:"books"}); });
+  if(bmItems.length){
+    document.getElementById("bookmarkList").innerHTML = bmItems.map(i => `
+      <a href="reader.html?type=${i.type==='books'?'book':'note'}&id=${i.id}" style="display:block; padding:6px 0; font-size:.88rem; color:var(--navy);">★ ${i.title}</a>
+    `).join("");
+  }
+});
+</script>
+</body>
+</html>

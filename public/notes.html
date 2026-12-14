@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Notes</div>
+    <h1>Notes Library</h1>
+    <p>Rich HTML notes and downloadable PDFs, written by faculty — filter by subject or exam to find exactly what you need.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="filter-bar">
+    <input type="text" id="qSearch" placeholder="Search notes...">
+    <select id="fSubject"><option value="">All Subjects</option></select>
+    <select id="fExam"><option value="">All Exams</option></select>
+    <select id="fType"><option value="">All Formats</option><option value="HTML">HTML Notes</option><option value="PDF">PDF Notes</option></select>
+  </div>
+
+  <section style="padding:0 0 60px;">
+    <div class="grid grid-3" id="notesGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">No notes match your filters. Try clearing a filter.</div>
+  </section>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const all = await DB.get("notes");
+  const subjSel = document.getElementById("fSubject");
+  const examSel = document.getElementById("fExam");
+
+  [...new Set(all.map(n=>n.subject))].sort().forEach(s => subjSel.insertAdjacentHTML("beforeend", `<option value="${s}">${s}</option>`));
+  [...new Set(all.map(n=>n.exam))].sort().forEach(e => examSel.insertAdjacentHTML("beforeend", `<option value="${e}">${e}</option>`));
+
+  function render(){
+    const q = document.getElementById("qSearch").value.trim().toLowerCase();
+    const subj = subjSel.value, exam = examSel.value, type = document.getElementById("fType").value;
+    const items = all.filter(n =>
+      (!q || n.title.toLowerCase().includes(q) || (n.desc||"").toLowerCase().includes(q)) &&
+      (!subj || n.subject === subj) && (!exam || n.exam === exam) && (!type || n.type === type)
+    );
+    const grid = document.getElementById("notesGrid");
+    document.getElementById("emptyState").style.display = items.length ? "none" : "block";
+    grid.innerHTML = items.map(n => `
+      <div class="card">
+        <span class="tag">${n.subject}${n.custom ? ' · <span style="color:var(--marigold-deep)">Admin Added</span>' : ''}</span>
+        <h3>${n.title}</h3>
+        <p>${n.desc}</p>
+        <div class="card-meta"><span>👤 ${n.author}</span><span>🎓 ${n.exam}</span><span>${n.type === 'PDF' ? '📄 PDF' : '📝 HTML'}</span></div>
+        <div class="card-foot"><a href="reader.html?type=note&id=${n.id}" class="btn btn-ghost btn-sm">Open Note</a></div>
+      </div>
+    `).join("");
+  }
+  ["input","change"].forEach(evt => {
+    document.getElementById("qSearch").addEventListener(evt, render);
+    subjSel.addEventListener(evt, render);
+    examSel.addEventListener(evt, render);
+    document.getElementById("fType").addEventListener(evt, render);
+  });
+  render();
+});
+</script>
+</body>
+</html>

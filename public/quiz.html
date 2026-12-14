@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Quiz</div>
+    <h1>Quiz Zone</h1>
+    <p>MCQs with timer and negative marking, just like the real exam — with instant explanations after every answer.</p>
+  </div>
+</div>
+
+<div class="container">
+  <section id="quizListSection" style="padding:40px 0 60px;">
+    <div class="grid grid-3" id="quizGrid"></div>
+  </section>
+
+  <section id="quizPlaySection" style="display:none; padding:20px 0 70px;">
+    <div class="quiz-wrap">
+      <div class="quiz-topbar" id="quizTopbar">
+        <strong id="quizPlayTitle" style="font-family:var(--font-display); color:var(--navy);"></strong>
+        <span class="quiz-timer" id="quizTimer">⏱ 00:00</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-bar" id="quizProgressBar"></div></div>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="quiz-q-num" id="quizQNum"></div>
+        <div class="quiz-q-text" id="quizQText"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-explain" id="quizExplain"></div>
+        <div class="quiz-nav">
+          <button class="btn btn-ghost" id="quizPrev">← Previous</button>
+          <div>
+            <button class="btn btn-outline" id="quizNext">Next →</button>
+            <button class="btn btn-primary" id="quizSubmit" style="display:none;">Submit Quiz</button>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-result card" id="quizResult" style="display:none;"></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script src="js/quiz.js"></script>
+<script>
+let ALL_QUIZZES = [];
+document.addEventListener("DOMContentLoaded", async () => {
+  const grid = document.getElementById("quizGrid");
+  ALL_QUIZZES = await DB.get("quizzes");
+  grid.innerHTML = ALL_QUIZZES.map(q => `
+    <div class="card">
+      <span class="tag">${q.subject}</span>
+      <h3>${q.title}</h3>
+      <p>${Math.round(q.duration/60)} minutes · ${q.negative>0 ? q.negative+' negative marking' : 'No negative marking'}</p>
+      <div class="card-meta"><span>🎓 ${q.exam}</span></div>
+      <div class="card-foot"><button class="btn btn-primary btn-sm" onclick="startQuiz('${q.id}')">Start Quiz</button></div>
+    </div>
+  `).join("");
+
+  const params = new URLSearchParams(location.search);
+  if(params.get("id")) startQuiz(params.get("id"));
+});
+
+async function startQuiz(id){
+  const meta = ALL_QUIZZES.find(q => q.id === id) || ALL_QUIZZES[0];
+  let questions = await DB.getQuizQuestions(meta.id);
+  if(!questions || !questions.length){
+    questions = [
+      {q:`Sample question for "${meta.title}" — correct option is B.`, opts:["Option A","Option B","Option C","Option D"], correct:1, exp:"This is a demo question. Add real questions from the Admin Panel question bank."}
+    ];
+  }
+  document.getElementById("quizListSection").style.display = "none";
+  document.getElementById("quizPlaySection").style.display = "block";
+  document.getElementById("quizPlayTitle").textContent = meta.title;
+  initQuizEngine({ meta, questions, negative: meta.negative });
+}
+</script>
+</body>
+</html>

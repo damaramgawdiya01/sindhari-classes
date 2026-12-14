@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articles — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Articles</div>
+    <h1>Articles &amp; Study Guidance</h1>
+    <p>Strategy, motivation and study-planning articles from Sindhari faculty.</p>
+  </div>
+</div>
+<div class="container">
+  <section style="padding:40px 0 60px;">
+    <div class="grid grid-3" id="grid"></div>
+  </section>
+</div>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const items = await DB.get("articles");
+  document.getElementById("grid").innerHTML = items.map(a => `
+    <div class="card">
+      <span class="tag">Article</span>
+      <h3>${a.title}</h3>
+      <div class="card-meta"><span>👤 ${a.author}</span><span>⏱ ${a.read} read</span></div>
+      <div class="card-foot"><a href="reader.html?type=note&id=N1" class="btn btn-ghost btn-sm">Read Article</a></div>
+    </div>
+  `).join("");
+});
+</script>
+</body>
+</html>

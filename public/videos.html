@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Lectures — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.video-thumb{
+  height:150px; border-radius:8px; margin:-22px -22px 6px;
+  background:linear-gradient(150deg, var(--ruled), var(--navy));
+  display:flex; align-items:center; justify-content:center;
+}
+.video-thumb span{width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.9); display:flex; align-items:center; justify-content:center; color:var(--navy); font-size:1.2rem;}
+</style>
+</head>
+<body>
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Video Lectures</div>
+    <h1>Video Lectures</h1>
+    <p>Concept-first video lectures by faculty, chaptered so you can jump straight to what you need.</p>
+  </div>
+</div>
+<div class="container">
+  <section style="padding:40px 0 60px;">
+    <div class="grid grid-3" id="grid"></div>
+  </section>
+</div>
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const items = await DB.get("videos");
+  document.getElementById("grid").innerHTML = items.map(v => `
+    <div class="card">
+      <div class="video-thumb"><span>▶</span></div>
+      <span class="tag">${v.subject}</span>
+      <h3>${v.title}</h3>
+      <div class="card-meta"><span>🎓 ${v.exam}</span><span>⏱ ${v.duration}</span></div>
+      <div class="card-foot"><button class="btn btn-primary btn-sm" onclick="alert('Demo player — video would play here: ${v.title}')">Watch Now</button></div>
+    </div>
+  `).join("");
+});
+</script>
+</body>
+</html>

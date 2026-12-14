@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books Library — Sindhari Classes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.book-cover{
+  height:150px; border-radius:8px; margin:-22px -22px 6px;
+  background:linear-gradient(150deg, var(--navy), var(--navy-light));
+  display:flex; align-items:center; justify-content:center; text-align:center; padding:14px;
+  border-bottom:4px solid var(--marigold);
+}
+.book-cover span{font-family:var(--font-display); color:var(--white); font-size:.95rem; font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">Sindhari Classes / Books Library</div>
+    <h1>Digital Books Library</h1>
+    <p>NCERT texts, reference books and exam guides — read online in our reader or download for later.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="filter-bar">
+    <input type="text" id="qSearch" placeholder="Search books, authors...">
+    <select id="fSubject"><option value="">All Subjects</option></select>
+    <select id="fExam"><option value="">All Exams</option></select>
+  </div>
+  <section style="padding:0 0 60px;">
+    <div class="grid grid-3" id="grid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">No books match your filters.</div>
+  </section>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/main.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const all = await DB.get("books");
+  const subjSel = document.getElementById("fSubject");
+  const examSel = document.getElementById("fExam");
+  [...new Set(all.map(b=>b.subject))].sort().forEach(s => subjSel.insertAdjacentHTML("beforeend", `<option value="${s}">${s}</option>`));
+  [...new Set(all.map(b=>b.exam))].sort().forEach(e => examSel.insertAdjacentHTML("beforeend", `<option value="${e}">${e}</option>`));
+
+  function render(){
+    const q = document.getElementById("qSearch").value.trim().toLowerCase();
+    const subj = subjSel.value, exam = examSel.value;
+    const items = all.filter(b =>
+      (!q || b.title.toLowerCase().includes(q) || (b.author||"").toLowerCase().includes(q)) &&
+      (!subj || b.subject === subj) && (!exam || b.exam === exam)
+    );
+    document.getElementById("emptyState").style.display = items.length ? "none" : "block";
+    document.getElementById("grid").innerHTML = items.map(b => `
+      <div class="card">
+        <div class="book-cover"><span>${b.title}</span></div>
+        <span class="tag">${b.subject}</span>
+        <h3>${b.title}</h3>
+        <p>${b.desc}</p>
+        <div class="card-meta"><span>👤 ${b.author}</span><span>🗣 ${b.lang}</span><span>${b.pages||''} pg</span></div>
+        <div class="card-foot">
+          <a href="reader.html?type=book&id=${b.id}" class="btn btn-primary btn-sm">Read Now</a>
+          <button class="btn btn-ghost btn-sm" onclick="alert('Download started (demo): ${b.title}')">⬇ Download</button>
+        </div>
+      </div>
+    `).join("");
+  }
+  ["input","change"].forEach(evt => {
+    document.getElementById("qSearch").addEventListener(evt, render);
+    subjSel.addEventListener(evt, render);
+    examSel.addEventListener(evt, render);
+  });
+  render();
+});
+</script>
+</body>
+</html>
